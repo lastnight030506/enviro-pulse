@@ -1,0 +1,29 @@
+# Environment variables & secrets
+.env
+*.env
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# Database data directories
+pgdata/
+*.sql.bak
+
+# Let's Encrypt / Certbot live certificates & private keys
+certbot/conf/live/
+certbot/conf/archive/
+certbot/conf/keys/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
