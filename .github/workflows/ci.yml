@@ -1,0 +1,97 @@
+name: CI & Automated Testing
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  pull_request:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # 1. Automated Test Matrix & Semantic Version Validation
+  # ----------------------------------------------------------------------------
+  test:
+    name: Test & Validate (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: 📥 Check out repository
+        uses: actions/checkout@v4
+
+      - name: 🐍 Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+          cache-dependency-path: |
+            etl/requirements.txt
+            dashboard/requirements.txt
+
+      - name: 📦 Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r etl/requirements.txt
+          pip install -r dashboard/requirements.txt
+          pip install pyyaml pytest
+
+      - name: 🏷️ Verify Semantic Versioning (x.x.x)
+        run: |
+          VERSION=$(cat VERSION | tr -d '[:space:]')
+          echo "Current Version: $VERSION"
+          if [[ ! $VERSION =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "❌ Error: VERSION file '$VERSION' does not match semantic versioning format x.x.x"
+            exit 1
+          fi
+          echo "✅ Version $VERSION is valid SemVer."
+
+      - name: 🐳 Validate Docker Compose Configuration
+        run: |
+          docker compose config
+
+      - name: 🧪 Run Automated Test Suite
+        run: |
+          python -m unittest discover -s tests -p "test_*.py" -v
+
+  # ----------------------------------------------------------------------------
+  # 2. Automated GitHub Release on Tag (vX.X.X)
+  # ----------------------------------------------------------------------------
+  release:
+    name: Create GitHub Release
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Check out repository
+        uses: actions/checkout@v4
+
+      - name: 🚀 Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Release ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          body: |
+            ## 🌍 EcoPulse Release ${{ github.ref_name }}
+            
+            Automated release build for EcoPulse Environmental IoT & Time-Series Data Platform.
+            
+            ### Included Components:
+            - **TimescaleDB 16 + PostGIS**: Hypertables, GIST & composite B-tree indexing.
+            - **ETL Worker**: Automated hourly ingestion from Open-Meteo, EPA AQI calculations, and Telegram alerts.
+            - **Streamlit Dashboard**: Live KPI cards, spatial Mapbox view, and time-series trends.
+            - **Nginx Reverse Proxy**: Production SSL and WebSocket streaming.
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,5 +1,7 @@
 # 🌍 EcoPulse: Automated Environmental IoT & Time-Series Data Platform
 
+[![CI Tests](https://github.com/lastnight030506/enviro-pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/lastnight030506/enviro-pulse/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-1.0.0-informational.svg)](VERSION)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![TimescaleDB](https://img.shields.io/badge/TimescaleDB-Hypertables-FDB515?logo=timescale&logoColor=black)](https://www.timescale.com/)
