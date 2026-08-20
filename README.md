@@ -19,33 +19,29 @@ An end-to-end automated environmental data pipeline, time-series storage, real-t
 
 ```mermaid
 flowchart TD
-    subgraph External["External Sources & Sinks"]
+    subgraph External ["External Sources and Sinks"]
         OM["Open-Meteo Air Quality & Weather API"]
         TG["Telegram Bot API (Webhook Alerts)"]
     end
 
-    subgraph Stack["Docker Compose Multi-Container Stack (ARM64 / x86_64)"]
-        subgraph Ingress["Reverse Proxy (Port 80/443)"]
-            NGINX["Nginx (SSL Termination + WebSockets)"]
+    subgraph Stack ["Docker Compose Multi-Container Stack"]
+        subgraph Ingress ["Reverse Proxy (Port 80/443)"]
+            NGINX["Nginx (SSL Termination & WebSockets)"]
         end
 
-        subgraph Core["Services"]
-            ETL["Python ETL Worker (Hourly Schedule)"]
+        subgraph Core ["Application Core"]
+            ETL["Python ETL Worker (Hourly Ingestion)"]
             DASH["Streamlit Dashboard (Port 8501)"]
-            DB[("TimescaleDB 16 + PostGIS
-            • Hypertables (7-day Chunks)
-            • Spatial GIST Index
-            • Composite B-Tree Indexes
-            • Continuous Aggregates")]
+            DB["TimescaleDB 16 + PostGIS<br/>- Hypertables (7-day Chunks)<br/>- Spatial GIST Index<br/>- Composite B-Tree Indexes<br/>- Continuous Aggregates"]
         end
     end
 
-    OM -->|Hourly Poll (REST/JSON)| ETL
-    ETL -->|AQI Calculation & Idempotent Upsert| DB
-    ETL -->|Threshold Exceeded| TG
-    DB <-->|Telemetry Query & Aggregations| DASH
-    NGINX <-->|Proxy Pass + WS Stream| DASH
-    Client(("Web Client / Browser")) <-->|HTTPS| NGINX
+    OM -->|"Hourly Poll (REST API)"| ETL
+    ETL -->|"Idempotent Upsert"| DB
+    ETL -->|"Threshold Alert"| TG
+    DB <-->|"Query Telemetry"| DASH
+    NGINX <-->|"Proxy Pass & WebSockets"| DASH
+    Client["Web Client / Browser"] <-->|"HTTPS"| NGINX
 ```
 
 ---
