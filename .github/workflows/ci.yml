@@ -56,6 +56,10 @@ jobs:
           fi
           echo "✅ Version $VERSION is valid SemVer."
 
+      - name: ⚙️ Setup environment config
+        run: |
+          cp .env.example .env
+
       - name: 🐳 Validate Docker Compose Configuration
         run: |
           docker compose config

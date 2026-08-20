@@ -46,10 +46,18 @@ services:
       db:
         condition: service_healthy
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       DB_HOST: db
       DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-enviro_db}
+      POSTGRES_USER: ${POSTGRES_USER:-enviro_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-enviro_pass}
+      ALERT_AQI_THRESHOLD: ${ALERT_AQI_THRESHOLD:-100}
+      ALERT_PM25_THRESHOLD: ${ALERT_PM25_THRESHOLD:-35.4}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
     deploy:
       resources:
         limits:
@@ -71,10 +79,14 @@ services:
       db:
         condition: service_healthy
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       DB_HOST: db
       DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-enviro_db}
+      POSTGRES_USER: ${POSTGRES_USER:-enviro_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-enviro_pass}
     ports:
       - "127.0.0.1:8501:8501"
     deploy:
